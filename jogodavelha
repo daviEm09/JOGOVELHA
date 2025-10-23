@@ -1,0 +1,123 @@
+program JogoDaVelha;
+
+const
+  TAMANHO = 3;
+
+type
+  Tabuleiro = array[1..TAMANHO, 1..TAMANHO] of char;
+
+var
+  tabuleiro: Tabuleiro;
+  jogador: char;
+  linha, coluna: integer;
+
+procedure InicializarTabuleiro;
+var
+  i, j: integer;
+begin
+  for i := 1 to TAMANHO do
+    for j := 1 to TAMANHO do
+      tabuleiro[i, j] := ' ';
+end;
+
+procedure ExibirTabuleiro;
+var
+  i, j: integer;
+begin
+  writeln('-------------');
+  for i := 1 to TAMANHO do
+  begin
+    write('| ');
+    for j := 1 to TAMANHO do
+    begin
+      write(tabuleiro[i, j], ' | ');
+    end;
+    writeln;
+    writeln('-------------');
+  end;
+end;
+
+function JogadaValida(linha, coluna: integer): boolean;
+begin
+  JogadaValida := (linha >= 1) and (linha <= TAMANHO) and
+                  (coluna >= 1) and (coluna <= TAMANHO) and
+                  (tabuleiro[linha, coluna] = ' ');
+end;
+
+function VerificarVitoria(simbolo: char): boolean;
+var
+  i: integer;
+begin
+  for i := 1 to TAMANHO do
+    if (tabuleiro[i,1] = simbolo) and (tabuleiro[i,2] = simbolo) and (tabuleiro[i,3] = simbolo) then
+      exit(true);
+
+  for i := 1 to TAMANHO do
+    if (tabuleiro[1,i] = simbolo) and (tabuleiro[2,i] = simbolo) and (tabuleiro[3,i] = simbolo) then
+      exit(true);
+
+  if (tabuleiro[1,1] = simbolo) and (tabuleiro[2,2] = simbolo) and (tabuleiro[3,3] = simbolo) then
+    exit(true);
+
+  if (tabuleiro[1,3] = simbolo) and (tabuleiro[2,2] = simbolo) and (tabuleiro[3,1] = simbolo) then
+    exit(true);
+
+  VerificarVitoria := false;
+end;
+
+function TabuleiroCompleto: boolean;
+var
+  i, j: integer;
+begin
+  for i := 1 to TAMANHO do
+    for j := 1 to TAMANHO do
+      if tabuleiro[i, j] = ' ' then
+        exit(false);
+  TabuleiroCompleto := true;
+end;
+
+procedure TrocarJogador;
+begin
+  if jogador = 'X' then
+    jogador := 'O'
+  else
+    jogador := 'X';
+end;
+
+begin
+  InicializarTabuleiro;
+  jogador := 'X';
+
+  repeat
+    ExibirTabuleiro;
+    writeln('Jogador ', jogador, ', sua vez.');
+    write('Informe a linha (1 a 3): ');
+    readln(linha);
+    write('Informe a coluna (1 a 3): ');
+    readln(coluna);
+
+    if JogadaValida(linha, coluna) then
+    begin
+      tabuleiro[linha, coluna] := jogador;
+
+      if VerificarVitoria(jogador) then
+      begin
+        ExibirTabuleiro;
+        writeln('Jogador ', jogador, ' venceu!');
+        break;
+      end
+      else if TabuleiroCompleto then
+      begin
+        ExibirTabuleiro;
+        writeln('Empate!');
+        break;
+      end;
+
+      TrocarJogador;
+    end
+    else
+      writeln('Jogada inválida. Tente novamente.');
+  until false;
+
+  writeln('Fim de jogo.');
+end.
